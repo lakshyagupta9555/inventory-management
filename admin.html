@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Product Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="database.js"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-gray-800 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 shadow-lg border-b border-gray-700">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-indigo-400">Admin Panel</h1>
+                <div class="flex gap-4">
+                    <button onclick="exportToExcel()" class="bg-green-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Export to Excel
+                    </button>
+                    <button onclick="wipeAllData()" class="bg-red-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-700 transition-colors flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        Clear All Data
+                    </button>
+                    <a href="analytics.html" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        Analytics
+                    </a>
+                    <a href="index.html" class="text-gray-300 hover:text-indigo-400 transition-colors flex items-center">
+                        <svg class="w-6 h-6 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Analytics Section (Hidden by default) -->
+        <div id="analyticsSection" style="display: none;" class="bg-gray-800 rounded-2xl shadow-xl p-8 mb-8 border border-gray-700">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-white">Business Analytics</h2>
+                <button onclick="toggleAnalytics()" class="text-gray-400 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-gray-700 rounded-lg p-6 border border-gray-600">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-lg font-semibold text-gray-300">Total Products</h3>
+                        <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                    <p class="text-3xl font-bold text-white" id="totalProducts">0</p>
+                    <p class="text-sm text-gray-400">Total inventory items</p>
+                </div>
+
+                <div class="bg-gray-700 rounded-lg p-6 border border-gray-600">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-lg font-semibold text-gray-300">Total Investment</h3>
+                        <svg class="w-8 h-8 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-3xl font-bold text-yellow-400">$<span id="totalInvestment">0.00</span></p>
+                    <p class="text-sm text-gray-400">Capital in inventory</p>
+                </div>
+
+                <div class="bg-gray-700 rounded-lg p-6 border border-gray-600">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-lg font-semibold text-gray-300">Potential Profit</h3>
+                        <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                    <p class="text-3xl font-bold text-green-400">$<span id="potentialProfit">0.00</span></p>
+                    <p class="text-sm text-gray-400">If all items sell</p>
+                </div>
+            </div>
+        </div>
+        <!-- Tax Configuration -->
+        <div class="bg-gray-800 rounded-2xl shadow-xl p-8 mb-8 border border-gray-700">
+            <h2 class="text-3xl font-bold text-white mb-6">Tax Configuration</h2>
+            <div class="grid md:grid-cols-2 gap-4 items-end">
+                <div>
+                    <label class="block text-gray-300 font-semibold mb-2">Tax Percentage (%)</label>
+                    <input type="number" id="taxPercentage" min="0" max="100" step="0.01" value="0"
+                        class="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="Enter tax percentage">
+                </div>
+                <div>
+                    <button onclick="saveTax()" class="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors w-full">
+                        Save Tax Rate
+                    </button>
+                </div>
+            </div>
+            <p class="text-sm text-gray-400 mt-3">Current Tax: <span id="currentTax" class="font-semibold text-indigo-400">0%</span></p>
+        </div>
+
+        <!-- Add/Edit Product Form -->
+        <div class="bg-gray-800 rounded-2xl shadow-xl p-8 mb-8 border border-gray-700">
+            <h2 class="text-3xl font-bold text-white mb-6" id="formTitle">Add New Product</h2>
+            <form id="productForm" class="space-y-4">
+                <input type="hidden" id="editIndex" value="">
+                
+                <div>
+                    <label class="block text-gray-300 font-semibold mb-2">Product Name</label>
+                    <input type="text" id="productName" required 
+                        class="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="Enter product name">
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-2">Quantity</label>
+                        <input type="number" id="productQty" required min="1"
+                            class="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            placeholder="Enter quantity">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-2">Buy Price (per unit)</label>
+                        <input type="number" id="productBuyPrice" required min="0" step="0.01"
+                            class="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            placeholder="Enter buy price">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-2">Selling Price (per unit)</label>
+                        <input type="number" id="productPrice" required min="0" step="0.01"
+                            class="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            placeholder="Enter selling price">
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <button type="submit" id="submitBtn"
+                        class="bg-indigo-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors">
+                        Add Product
+                    </button>
+                    <button type="button" id="cancelBtn" style="display: none;"
+                        class="bg-gray-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-gray-600 transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Products List -->
+        <div class="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700">
+            <h2 class="text-3xl font-bold text-white mb-6">Product Inventory</h2>
+            <div id="productsList" class="space-y-4">
+                <!-- Products will be displayed here -->
+            </div>
+            <div id="emptyState" class="text-center py-12 text-gray-400">
+                <svg class="w-24 h-24 mx-auto mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                </svg>
+                <p class="text-xl">No products yet. Add your first product above!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+        let editingIndex = null;
+
+        async function initApp() {
+            try {
+                console.log('Initializing admin app...');
+                await db.init();
+                console.log('Database initialized');
+                await db.migrateFromLocalStorage();
+                console.log('Migration completed');
+                await loadProducts();
+                console.log('Products loaded:', products.length);
+                await loadTax();
+                console.log('Tax loaded');
+            } catch (error) {
+                console.error('Error initializing app:', error);
+                alert('Error initializing database: ' + error.message);
+            }
+        }
+
+        async function loadProducts() {
+            try {
+                products = await db.getAllProducts();
+                console.log('Loaded products:', products);
+                displayProducts();
+            } catch (error) {
+                console.error('Error loading products:', error);
+                alert('Error loading products: ' + error.message);
+            }
+        }
+
+        async function saveTax() {
+            const taxPercentage = parseFloat(document.getElementById('taxPercentage').value) || 0;
+            const validTax = Math.min(Math.max(taxPercentage, 0), 100);
+            await db.setSetting('taxRate', validTax);
+            document.getElementById('currentTax').textContent = validTax + '%';
+            alert('Tax rate saved successfully: ' + validTax + '%');
+        }
+
+        async function loadTax() {
+            const savedTax = await db.getSetting('taxRate') || 0;
+            document.getElementById('taxPercentage').value = savedTax;
+            document.getElementById('currentTax').textContent = savedTax + '%';
+        }
+
+        function displayProducts() {
+            const productsList = document.getElementById('productsList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (products.length === 0) {
+                productsList.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            productsList.innerHTML = products.map((product) => `
+                <div class="border border-gray-700 rounded-lg p-6 hover:shadow-lg transition-shadow bg-gray-750">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-white mb-2">${product.name}</h3>
+                            <div class="grid grid-cols-2 gap-4 text-gray-300">
+                                <div>
+                                    <span class="font-semibold">Quantity:</span> ${product.qty}
+                                </div>
+                                <div>
+                                    <span class="font-semibold">Buy Price:</span> $${product.buyPrice ? parseFloat(product.buyPrice).toFixed(2) : 'N/A'}
+                                </div>
+                                <div>
+                                    <span class="font-semibold">Selling Price:</span> $${parseFloat(product.price).toFixed(2)}
+                                </div>
+                                <div>
+                                    <span class="font-semibold">Profit/Unit:</span> <span class="text-green-400">$${product.buyPrice ? (product.price - product.buyPrice).toFixed(2) : 'N/A'}</span>
+                                </div>
+                            </div>
+                            <div class="mt-2 text-lg font-semibold text-indigo-400">
+                                Total Inventory Value: $${product.buyPrice ? (product.qty * product.buyPrice).toFixed(2) : (product.qty * product.price).toFixed(2)}
+                            </div>
+                        </div>
+                        <div class="flex gap-2 ml-4">
+                            <button onclick="editProduct(${product.id})" 
+                                class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            </button>
+                            <button onclick="deleteProduct(${product.id})" 
+                                class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('productForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            try {
+                const name = document.getElementById('productName').value;
+                const qty = parseInt(document.getElementById('productQty').value);
+                const buyPrice = parseFloat(document.getElementById('productBuyPrice').value);
+                const price = parseFloat(document.getElementById('productPrice').value);
+
+                console.log('Submitting product:', { name, qty, buyPrice, price });
+
+                if (editingIndex !== null) {
+                    await db.updateProduct(editingIndex, { name, qty, buyPrice, price });
+                    console.log('Product updated');
+                    editingIndex = null;
+                    document.getElementById('formTitle').textContent = 'Add New Product';
+                    document.getElementById('submitBtn').textContent = 'Add Product';
+                    document.getElementById('cancelBtn').style.display = 'none';
+                } else {
+                    const result = await db.addProduct({ name, qty, buyPrice, price });
+                    console.log('Product added with ID:', result);
+                }
+
+                await loadProducts();
+                this.reset();
+                alert('Product saved successfully!');
+            } catch (error) {
+                console.error('Error saving product:', error);
+                alert('Error saving product: ' + error.message);
+            }
+        });
+
+        async function editProduct(id) {
+            editingIndex = id;
+            const product = products.find(p => p.id === id);
+
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productQty').value = product.qty;
+            document.getElementById('productBuyPrice').value = product.buyPrice || 0;
+            document.getElementById('productPrice').value = product.price;
+
+            document.getElementById('formTitle').textContent = 'Edit Product';
+            document.getElementById('submitBtn').textContent = 'Update Product';
+            document.getElementById('cancelBtn').style.display = 'inline-block';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function deleteProduct(id) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                await db.deleteProduct(id);
+                await loadProducts();
+            }
+        }
+
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            editingIndex = null;
+            document.getElementById('productForm').reset();
+            document.getElementById('formTitle').textContent = 'Add New Product';
+            document.getElementById('submitBtn').textContent = 'Add Product';
+            this.style.display = 'none';
+        });
+
+        // Export all data to Excel (CSV format)
+        async function exportToExcel() {
+            try {
+                // Get all data
+                const products = await db.getAllProducts();
+                const orders = await db.getAllOrders();
+                const customersData = await db.getSetting('lendingCustomers');
+                const customers = customersData || [];
+                const taxRate = await db.getSetting('taxRate') || 0;
+                
+                // Create CSV content
+                let csvContent = '';
+                
+                // Products Sheet
+                csvContent += '=== PRODUCTS ===\n';
+                csvContent += 'ID,Name,Quantity,Buy Price,Selling Price,Profit per Unit,Total Value\n';
+                products.forEach(p => {
+                    const profit = (p.price || 0) - (p.buyPrice || 0);
+                    const totalValue = (p.buyPrice || 0) * (p.qty || 0);
+                    csvContent += `${p.id},"${p.name}",${p.qty || 0},${p.buyPrice || 0},${p.price || 0},${profit.toFixed(2)},${totalValue.toFixed(2)}\n`;
+                });
+                
+                csvContent += '\n\n';
+                
+                // Orders Sheet
+                csvContent += '=== ORDERS ===\n';
+                csvContent += 'Invoice #,Date,Items,Subtotal,Discount,Tax Rate,Tax Amount,Total\n';
+                orders.forEach(order => {
+                    const itemsStr = order.items ? order.items.map(i => `${i.productName}(${i.quantity})`).join('; ') : '';
+                    const taxAmount = order.subtotal && order.taxRate ? (order.subtotal * order.taxRate / 100) : 0;
+                    csvContent += `${order.invoiceNumber},"${new Date(order.date).toLocaleString()}","${itemsStr}",${order.subtotal || 0},${order.discount || 0},${order.taxRate || 0}%,${taxAmount.toFixed(2)},${order.total || 0}\n`;
+                });
+                
+                csvContent += '\n\n';
+                
+                // Lending/Customers Sheet
+                csvContent += '=== LENDING / CUSTOMERS ===\n';
+                csvContent += 'Customer Name,Phone,Address,Total Credit,Total Paid,Balance Due\n';
+                customers.forEach(customer => {
+                    const totalCredit = customer.transactions.reduce((sum, t) => sum + (t.type === 'credit' ? t.amount : 0), 0);
+                    const totalPaid = customer.transactions.reduce((sum, t) => sum + (t.type === 'payment' ? t.amount : 0), 0);
+                    const balance = totalCredit - totalPaid;
+                    csvContent += `"${customer.name}","${customer.phone || ''}","${customer.address || ''}",${totalCredit.toFixed(2)},${totalPaid.toFixed(2)},${balance.toFixed(2)}\n`;
+                });
+                
+                csvContent += '\n\n';
+                
+                // Lending Transactions Detail
+                csvContent += '=== LENDING TRANSACTIONS ===\n';
+                csvContent += 'Customer Name,Date,Type,Items,Subtotal,Discount,Tax,Amount\n';
+                customers.forEach(customer => {
+                    customer.transactions.forEach(t => {
+                        const itemsStr = t.items ? t.items.map(i => `${i.name}(${i.quantity})`).join('; ') : '';
+                        const discount = t.discount ? t.discount.amount || 0 : 0;
+                        const tax = t.tax ? t.tax.amount || 0 : 0;
+                        csvContent += `"${customer.name}","${new Date(t.date).toLocaleString()}",${t.type},"${itemsStr}",${t.subtotal || 0},${discount.toFixed(2)},${tax.toFixed(2)},${t.amount.toFixed(2)}\n`;
+                    });
+                });
+                
+                csvContent += '\n\n';
+                
+                // Settings
+                csvContent += '=== SETTINGS ===\n';
+                csvContent += `Tax Rate,${taxRate}%\n`;
+                csvContent += `Export Date,"${new Date().toLocaleString()}"\n`;
+                
+                // Create download
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `business_data_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                alert('Data exported successfully!');
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Error exporting data: ' + error.message);
+            }
+        }
+
+        // Wipe all data from database
+        async function wipeAllData() {
+            const confirmation = prompt('⚠️ WARNING: This will DELETE ALL DATA including products, orders, customers, and settings!\n\nType "DELETE ALL" to confirm:');
+            
+            if (confirmation === 'DELETE ALL') {
+                try {
+                    // Clear all object stores
+                    const products = await db.getAllProducts();
+                    for (const product of products) {
+                        await db.deleteProduct(product.id);
+                    }
+                    
+                    const orders = await db.getAllOrders();
+                    const transaction = db.db.transaction(['orders'], 'readwrite');
+                    const orderStore = transaction.objectStore('orders');
+                    await new Promise((resolve, reject) => {
+                        const clearRequest = orderStore.clear();
+                        clearRequest.onsuccess = () => resolve();
+                        clearRequest.onerror = () => reject(clearRequest.error);
+                    });
+                    
+                    const settingsTransaction = db.db.transaction(['settings'], 'readwrite');
+                    const settingsStore = settingsTransaction.objectStore('settings');
+                    await new Promise((resolve, reject) => {
+                        const clearRequest = settingsStore.clear();
+                        clearRequest.onsuccess = () => resolve();
+                        clearRequest.onerror = () => reject(clearRequest.error);
+                    });
+                    
+                    alert('✅ All data has been wiped successfully!\n\nPage will reload now.');
+                    location.reload();
+                } catch (error) {
+                    console.error('Error wiping data:', error);
+                    alert('Error wiping data: ' + error.message);
+                }
+            } else if (confirmation !== null) {
+                alert('Data wipe cancelled. Incorrect confirmation text.');
+            }
+        }
+
+        // Initial display
+        initApp();
+    </script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Billing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="database.js"></script>
+    <style>
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+            }
+            .print-content {
+                box-shadow: none !important;
+                border: 1px solid #000 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-gray-800 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 shadow-lg border-b border-gray-700 no-print">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-blue-400">Checkout</h1>
+                <a href="user.html" class="text-gray-300 hover:text-blue-400 transition-colors">
+                    <svg class="w-6 h-6 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Products
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Empty Cart Message -->
+        <div id="emptyCart" style="display: none;" class="text-center py-20">
+            <svg class="w-32 h-32 mx-auto mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            <p class="text-2xl text-gray-400 mb-4">Your cart is empty</p>
+            <a href="user.html" class="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                Browse Products
+            </a>
+        </div>
+
+        <!-- Billing Content -->
+        <div id="billingContent" class="max-w-4xl mx-auto">
+            <!-- Invoice -->
+            <div class="bg-gray-800 rounded-2xl shadow-2xl p-8 mb-6 border border-gray-700 print-content">
+                <!-- Header -->
+                <div class="border-b-2 border-gray-700 pb-6 mb-6">
+                    <h2 class="text-4xl font-bold text-white mb-2">INVOICE</h2>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-300">Invoice #: <span id="invoiceNumber" class="font-semibold text-white"></span></p>
+                            <p class="text-gray-300">Date: <span id="invoiceDate" class="font-semibold text-white"></span></p>
+                        </div>
+                        <div class="text-right">
+                            <h3 class="text-xl font-bold text-white">Lakshya Groceries</h3>
+                            <p class="text-gray-300">Thank you for your purchase!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items Table -->
+                <div class="mb-6">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b-2 border-gray-700">
+                                <th class="text-left py-3 px-2 font-semibold text-gray-300">Product</th>
+                                <th class="text-center py-3 px-2 font-semibold text-gray-300">Quantity</th>
+                                <th class="text-right py-3 px-2 font-semibold text-gray-300">Price</th>
+                                <th class="text-right py-3 px-2 font-semibold text-gray-300">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceItems">
+                            <!-- Items will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Discount Section -->
+                <div class="border-t-2 border-gray-700 pt-6 mb-4 no-print">
+                    <h3 class="text-lg font-bold text-white mb-4">Apply Discount</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-300 font-semibold mb-2">Discount Type</label>
+                            <select id="discountType" onchange="calculateTotals()" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="none">No Discount</option>
+                                <option value="percentage">Percentage (%)</option>
+                                <option value="fixed">Fixed Amount ($)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-300 font-semibold mb-2">Discount Value</label>
+                            <input type="number" id="discountValue" value="0" min="0" step="0.01" 
+                                oninput="calculateTotals()" 
+                                class="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Enter discount value">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Totals -->
+                <div class="border-t-2 border-gray-700 pt-4">
+                    <div class="flex justify-end">
+                        <div class="w-64">
+                            <div class="flex justify-between py-2">
+                                <span class="text-gray-300">Subtotal:</span>
+                                <span id="subtotal" class="font-semibold text-white">$0.00</span>
+                            </div>
+                            <div class="flex justify-between py-2" id="discountRow" style="display: none;">
+                                <span class="text-gray-300">Discount:</span>
+                                <span id="discountAmount" class="font-semibold text-red-600">-$0.00</span>
+                            </div>
+                            <div class="flex justify-between py-2">
+                                <span class="text-gray-300">Tax (0%):</span>
+                                <span id="tax" class="font-semibold text-white">$0.00</span>
+                            </div>
+                            <div class="flex justify-between py-3 border-t-2 border-gray-700">
+                                <span class="text-xl font-bold text-white">Total:</span>
+                                <span id="total" class="text-2xl font-bold text-green-400">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="mt-8 pt-6 border-t border-gray-700 text-center text-gray-400">
+                    <p>Thank you for your business!</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-4 justify-center no-print" id="actionButtons">
+                <button onclick="printInvoice()" class="bg-blue-600 text-white px-8 py-4 rounded-lg hover:bg-blue-700 transition-colors font-semibold flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    Print Invoice
+                </button>
+                <button onclick="downloadInvoice()" class="bg-green-600 text-white px-8 py-4 rounded-lg hover:bg-green-700 transition-colors font-semibold flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Download PDF
+                </button>
+                <button onclick="goToLending()" class="bg-orange-600 text-white px-8 py-4 rounded-lg hover:bg-orange-700 transition-colors font-semibold flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    Lending
+                </button>
+                <button onclick="completeCheckout()" class="bg-purple-600 text-white px-8 py-4 rounded-lg hover:bg-purple-700 transition-colors font-semibold flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Complete Checkout
+                </button>
+            </div>
+
+            <!-- Success Message -->
+            <div id="successMessage" style="display: none;" class="mt-6 bg-green-100 border-2 border-green-500 rounded-lg p-6 text-center">
+                <svg class="w-16 h-16 text-green-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <h3 class="text-2xl font-bold text-green-800 mb-2">Checkout Completed!</h3>
+                <p class="text-green-700 mb-4">Your order has been placed successfully. Inventory has been updated.</p>
+                <a href="user.html" class="inline-block bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                    Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+        let cart = JSON.parse(localStorage.getItem('currentCart')) || {};
+        let invoiceNumber = 'INV-' + Date.now();
+        let checkoutCompleted = false;
+        let subtotalAmount = 0;
+
+        async function initApp() {
+            try {
+                console.log('Initializing billing app...');
+                await db.init();
+                console.log('Database initialized');
+                products = await db.getAllProducts();
+                console.log('Products loaded:', products.length);
+                displayInvoice();
+            } catch (error) {
+                console.error('Error initializing billing:', error);
+                alert('Error loading billing page: ' + error.message);
+            }
+        }
+
+        async function calculateTotals() {
+            const discountType = document.getElementById('discountType').value;
+            const discountValue = parseFloat(document.getElementById('discountValue').value) || 0;
+            const taxRate = await db.getSetting('taxRate') || 0;
+            
+            let discount = 0;
+            
+            if (discountType === 'percentage') {
+                // Percentage discount (0-100%)
+                const percentage = Math.min(Math.max(discountValue, 0), 100);
+                discount = (subtotalAmount * percentage) / 100;
+            } else if (discountType === 'fixed') {
+                // Fixed amount discount (cannot exceed subtotal)
+                discount = Math.min(Math.max(discountValue, 0), subtotalAmount);
+            }
+            
+            const discountRow = document.getElementById('discountRow');
+            const discountAmountEl = document.getElementById('discountAmount');
+            
+            if (discount > 0) {
+                discountRow.style.display = 'flex';
+                discountAmountEl.textContent = '-$' + discount.toFixed(2);
+            } else {
+                discountRow.style.display = 'none';
+            }
+            
+            const afterDiscount = subtotalAmount - discount;
+            const tax = (afterDiscount * taxRate) / 100;
+            const total = afterDiscount + tax;
+            
+            // Update tax display
+            const taxLabel = document.querySelector('#tax').previousElementSibling;
+            taxLabel.textContent = `Tax (${taxRate}%):`;
+            
+            document.getElementById('tax').textContent = '$' + tax.toFixed(2);
+            document.getElementById('total').textContent = '$' + total.toFixed(2);
+        }
+
+        function displayInvoice() {
+            const emptyCart = document.getElementById('emptyCart');
+            const billingContent = document.getElementById('billingContent');
+            const invoiceItems = document.getElementById('invoiceItems');
+
+            // Check if cart is empty
+            const hasItems = Object.keys(cart).some(id => cart[id] > 0);
+            
+            if (!hasItems) {
+                emptyCart.style.display = 'block';
+                billingContent.style.display = 'none';
+                return;
+            }
+
+            emptyCart.style.display = 'none';
+            billingContent.style.display = 'block';
+
+            // Set invoice details
+            document.getElementById('invoiceNumber').textContent = invoiceNumber;
+            document.getElementById('invoiceDate').textContent = new Date().toLocaleDateString();
+
+            // Generate invoice items
+            let subtotal = 0;
+            let itemsHTML = '';
+
+            Object.keys(cart).forEach(id => {
+                const qty = cart[id];
+                const product = products.find(p => p.id == id);
+                if (qty > 0 && product) {
+                    const itemTotal = qty * product.price;
+                    subtotal += itemTotal;
+
+                    itemsHTML += `
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-2 text-white">${product.name}</td>
+                            <td class="py-3 px-2 text-center text-gray-300">${qty}</td>
+                            <td class="py-3 px-2 text-right text-gray-300">$${parseFloat(product.price).toFixed(2)}</td>
+                            <td class="py-3 px-2 text-right font-semibold text-white">$${itemTotal.toFixed(2)}</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            invoiceItems.innerHTML = itemsHTML;
+
+            // Update subtotal and recalculate totals
+            subtotalAmount = subtotal;
+            document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+            calculateTotals();
+        }
+
+        function printInvoice() {
+            window.print();
+        }
+
+        function downloadInvoice() {
+            // Create a simple download by opening print dialog with instructions
+            alert('Use your browser\'s print dialog to save as PDF:\n\n1. Click "Print Invoice"\n2. Select "Save as PDF" as the destination\n3. Click "Save"');
+            window.print();
+        }
+
+        async function completeCheckout() {
+            if (checkoutCompleted) {
+                alert('This order has already been completed!');
+                return;
+            }
+
+            if (confirm('Complete checkout? This will update the inventory and cannot be undone.')) {
+                try {
+                    // Prepare order data
+                    const orderItems = [];
+                    
+                    // Update product quantities
+                    for (const id of Object.keys(cart)) {
+                        const qty = cart[id];
+                        const product = products.find(p => p.id == id);
+                        if (qty > 0 && product) {
+                            product.qty -= qty;
+                            if (product.qty < 0) product.qty = 0;
+                            
+                            // Preserve buyPrice when updating
+                            await db.updateProduct(product.id, { 
+                                name: product.name, 
+                                qty: product.qty,
+                                buyPrice: product.buyPrice || 0,
+                                price: product.price 
+                            });
+                            
+                            orderItems.push({
+                                productName: product.name,
+                                quantity: qty,
+                                price: product.price
+                            });
+                        }
+                    }
+
+                    // Save order to database
+                    const discountType = document.getElementById('discountType').value;
+                    const discountValue = parseFloat(document.getElementById('discountValue').value) || 0;
+                    const taxRate = await db.getSetting('taxRate') || 0;
+                    
+                    await db.addOrder({
+                        invoiceNumber: invoiceNumber,
+                        date: new Date().toISOString(),
+                        items: orderItems,
+                        subtotal: subtotalAmount,
+                        discount: { type: discountType, value: discountValue },
+                        taxRate: taxRate,
+                        total: parseFloat(document.getElementById('total').textContent.replace('$', ''))
+                    });
+
+                    // Clear current cart
+                    localStorage.removeItem('currentCart');
+
+                    // Mark as completed
+                    checkoutCompleted = true;
+
+                    console.log('Checkout completed successfully');
+                    
+                    // Show success message and redirect after 2 seconds
+                    document.getElementById('actionButtons').style.display = 'none';
+                    document.getElementById('successMessage').style.display = 'block';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'user.html';
+                    }, 2000);
+                    
+                } catch (error) {
+                    console.error('Error completing checkout:', error);
+                    alert('Error completing checkout: ' + error.message);
+                }
+            }
+        }
+
+        function goToLending() {
+            // Save current cart and invoice data to localStorage for lending page
+            localStorage.setItem('lendingCart', JSON.stringify(cart));
+            localStorage.setItem('lendingInvoiceData', JSON.stringify({
+                subtotal: subtotalAmount,
+                discount: {
+                    type: document.getElementById('discountType').value,
+                    value: parseFloat(document.getElementById('discountValue').value) || 0
+                },
+                products: products.filter(p => cart[p.id] && cart[p.id] > 0).map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    price: p.price,
+                    quantity: cart[p.id]
+                }))
+            }));
+            window.location.href = 'lending.html';
+        }
+
+        // Initial display
+        initApp();
+    </script>
+</body>
+</html>

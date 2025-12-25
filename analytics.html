@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="database.js"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-gray-800 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 shadow-lg border-b border-gray-700">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-blue-400">Business Analytics</h1>
+                <a href="admin.html" class="text-gray-300 hover:text-blue-400 transition-colors">
+                    <svg class="w-6 h-6 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Admin
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Summary Cards -->
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <!-- Total Profit Card -->
+            <div class="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-white">Total Profit</h2>
+                    <svg class="w-12 h-12 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+                <p class="text-5xl font-bold text-green-400 mb-2">$<span id="totalProfit">0.00</span></p>
+                <p class="text-gray-400">From all completed sales</p>
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Total Revenue:</span>
+                        <span class="text-white font-semibold">$<span id="totalRevenue">0.00</span></span>
+                    </div>
+                    <div class="flex justify-between text-sm mt-2">
+                        <span class="text-gray-400">Total Cost:</span>
+                        <span class="text-white font-semibold">$<span id="totalCost">0.00</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Tax Collection Card -->
+            <div class="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-white">Tax Collection</h2>
+                    <svg class="w-12 h-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <p class="text-5xl font-bold text-blue-400 mb-2">$<span id="totalTax">0.00</span></p>
+                <p class="text-gray-400">Total tax collected</p>
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Total Orders:</span>
+                        <span class="text-white font-semibold"><span id="totalOrders">0</span></span>
+                    </div>
+                    <div class="flex justify-between text-sm mt-2">
+                        <span class="text-gray-400">Avg Tax/Order:</span>
+                        <span class="text-white font-semibold">$<span id="avgTax">0.00</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Loss Card -->
+            <div class="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-white">Potential Loss</h2>
+                    <svg class="w-12 h-12 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <p class="text-5xl font-bold text-red-400 mb-2">$<span id="potentialLoss">0.00</span></p>
+                <p class="text-gray-400">Capital tied in unsold inventory</p>
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Unsold Items:</span>
+                        <span class="text-white font-semibold"><span id="unsoldItems">0</span> units</span>
+                    </div>
+                    <div class="flex justify-between text-sm mt-2">
+                        <span class="text-gray-400">Total Products:</span>
+                        <span class="text-white font-semibold"><span id="totalProducts">0</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lending Section -->
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <!-- Lending Card -->
+            <div class="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-white">Pending Amount</h2>
+                    <svg class="w-12 h-12 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                </div>
+                <p class="text-5xl font-bold text-orange-400 mb-2">$<span id="lendingBalance">0.00</span></p>
+                <p class="text-gray-400">Outstanding customer credit</p>
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Total Credit:</span>
+                        <span class="text-white font-semibold">$<span id="lendingTotalCredit">0.00</span></span>
+                    </div>
+                    <div class="flex justify-between text-sm mt-2">
+                        <span class="text-gray-400">Total Paid:</span>
+                        <span class="text-white font-semibold">$<span id="lendingTotalPaid">0.00</span></span>
+                    </div>
+                    <div class="flex justify-between text-sm mt-2">
+                        <span class="text-gray-400">Customers:</span>
+                        <span class="text-white font-semibold"><span id="lendingCustomersCount">0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lending Revenue Card -->
+            <div class="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-white">Lending Revenue</h2>
+                    <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <p class="text-5xl font-bold text-purple-400 mb-2">$<span id="lendingRevenue">0.00</span></p>
+                <p class="text-gray-400">Total from lending sales</p>
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Lending Profit:</span>
+                        <span class="text-white font-semibold">$<span id="lendingProfit">0.00</span></span>
+                    </div>
+                    <div class="flex justify-between text-sm mt-2">
+                        <span class="text-gray-400">Lending Tax:</span>
+                        <span class="text-white font-semibold">$<span id="lendingTax">0.00</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Placeholder Card -->
+            <div class="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700 opacity-50">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-white">Recovery Rate</h2>
+                    <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <p class="text-5xl font-bold text-gray-400 mb-2"><span id="recoveryRate">0</span>%</p>
+                <p class="text-gray-400">Payment collection rate</p>
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Expected:</span>
+                        <span class="text-white font-semibold">$<span id="expectedPayment">0.00</span></span>
+                    </div>
+                    <div class="flex justify-between text-sm mt-2">
+                        <span class="text-gray-400">Collected:</span>
+                        <span class="text-white font-semibold">$<span id="collectedPayment">0.00</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alert -->
+        <div class="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-3xl font-bold text-white">Low Stock Alert</h2>
+                <svg class="w-10 h-10 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+
+            <div id="lowStockList" class="space-y-3">
+                <!-- Low stock items will be displayed here -->
+            </div>
+
+            <div id="noLowStockMessage" class="text-center py-12 text-gray-400" style="display: none;">
+                <svg class="w-24 h-24 mx-auto mb-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p class="text-xl text-green-400">All products are well stocked!</p>
+                <p class="text-sm mt-2">No items with quantity ≤ 5</p>
+            </div>
+        </div>
+
+        <!-- Top 10 Most Selling Items -->
+        <div class="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-3xl font-bold text-white">Top 10 Most Selling Items</h2>
+                <svg class="w-10 h-10 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
+                </svg>
+            </div>
+
+            <div id="topSellingList" class="space-y-4">
+                <!-- Top selling items will be displayed here -->
+            </div>
+
+            <div id="noSalesMessage" class="text-center py-12 text-gray-400" style="display: none;">
+                <svg class="w-24 h-24 mx-auto mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                <p class="text-xl">No sales data yet</p>
+                <p class="text-sm mt-2">Start making sales to see analytics</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+        let orders = [];
+
+        async function initApp() {
+            try {
+                console.log('Initializing analytics...');
+                await db.init();
+                console.log('Database initialized');
+                
+                products = await db.getAllProducts();
+                console.log('Products loaded:', products.length);
+                
+                orders = await db.getAllOrders();
+                console.log('Orders loaded:', orders.length);
+                
+                calculateAnalytics();
+            } catch (error) {
+                console.error('Error initializing analytics:', error);
+                alert('Error loading analytics: ' + error.message);
+            }
+        }
+
+        async function calculateAnalytics() {
+            console.log('Calculating analytics...');
+            
+            // Calculate sales statistics
+            const productSales = {};
+            let totalRevenue = 0;
+            let totalCost = 0;
+            let totalTaxCollected = 0;
+
+            // Process all orders
+            if (orders && orders.length > 0) {
+                orders.forEach(order => {
+                    if (order.items && Array.isArray(order.items)) {
+                        order.items.forEach(item => {
+                            // Track quantity sold per product
+                            if (productSales[item.productName]) {
+                                productSales[item.productName].quantity += item.quantity;
+                                productSales[item.productName].revenue += item.price * item.quantity;
+                            } else {
+                                productSales[item.productName] = {
+                                    name: item.productName,
+                                    quantity: item.quantity,
+                                    revenue: item.price * item.quantity,
+                                    price: item.price
+                                };
+                            }
+
+                            // Add to total revenue
+                            totalRevenue += item.price * item.quantity;
+
+                            // Find the product to get buy price
+                            const product = products.find(p => p.name === item.productName);
+                            if (product && product.buyPrice) {
+                                totalCost += product.buyPrice * item.quantity;
+                            }
+                        });
+                    }
+
+                    // Calculate tax from this order
+                    if (order.subtotal && order.taxRate) {
+                        const orderTax = (order.subtotal * order.taxRate) / 100;
+                        totalTaxCollected += orderTax;
+                    }
+                });
+            }
+
+            // Process lending data
+            const customersData = await db.getSetting('lendingCustomers');
+            const customers = customersData || [];
+            
+            let lendingTotalCredit = 0;
+            let lendingTotalPaid = 0;
+            let lendingRevenue = 0;
+            let lendingCost = 0;
+            let lendingTax = 0;
+            
+            customers.forEach(customer => {
+                customer.transactions.forEach(transaction => {
+                    if (transaction.type === 'credit') {
+                        lendingTotalCredit += transaction.amount;
+                        
+                        // Add to revenue (subtotal before tax)
+                        if (transaction.subtotal) {
+                            lendingRevenue += transaction.subtotal;
+                        }
+                        
+                        // Add tax collected from lending
+                        if (transaction.tax && transaction.tax.amount) {
+                            lendingTax += transaction.tax.amount;
+                            totalTaxCollected += transaction.tax.amount;
+                        }
+                        
+                        // Calculate cost from lending items
+                        if (transaction.items) {
+                            transaction.items.forEach(item => {
+                                const product = products.find(p => p.name === item.name || p.id === item.id);
+                                if (product && product.buyPrice) {
+                                    lendingCost += product.buyPrice * item.quantity;
+                                }
+                                
+                                // Add to product sales tracking
+                                if (productSales[item.name]) {
+                                    productSales[item.name].quantity += item.quantity;
+                                    productSales[item.name].revenue += item.price * item.quantity;
+                                } else {
+                                    productSales[item.name] = {
+                                        name: item.name,
+                                        quantity: item.quantity,
+                                        revenue: item.price * item.quantity,
+                                        price: item.price
+                                    };
+                                }
+                            });
+                        }
+                    } else if (transaction.type === 'payment') {
+                        lendingTotalPaid += transaction.amount;
+                    }
+                });
+            });
+            
+            const lendingBalance = lendingTotalCredit - lendingTotalPaid;
+            const lendingProfit = lendingRevenue - lendingCost;
+            const recoveryRate = lendingTotalCredit > 0 ? (lendingTotalPaid / lendingTotalCredit * 100) : 0;
+            
+            // Update lending displays
+            document.getElementById('lendingBalance').textContent = lendingBalance.toFixed(2);
+            document.getElementById('lendingTotalCredit').textContent = lendingTotalCredit.toFixed(2);
+            document.getElementById('lendingTotalPaid').textContent = lendingTotalPaid.toFixed(2);
+            document.getElementById('lendingCustomersCount').textContent = customers.length;
+            document.getElementById('lendingRevenue').textContent = lendingRevenue.toFixed(2);
+            document.getElementById('lendingProfit').textContent = lendingProfit.toFixed(2);
+            document.getElementById('lendingTax').textContent = lendingTax.toFixed(2);
+            document.getElementById('recoveryRate').textContent = recoveryRate.toFixed(0);
+            document.getElementById('expectedPayment').textContent = lendingTotalCredit.toFixed(2);
+            document.getElementById('collectedPayment').textContent = lendingTotalPaid.toFixed(2);
+
+            // Add lending to total revenue and cost
+            totalRevenue += lendingRevenue;
+            totalCost += lendingCost;
+
+            console.log('Sales data:', productSales);
+            console.log('Total revenue:', totalRevenue);
+            console.log('Total cost:', totalCost);
+            console.log('Total tax collected:', totalTaxCollected);
+            console.log('Lending balance:', lendingBalance);
+
+            // Calculate total profit (including lending)
+            const totalProfit = totalRevenue - totalCost;
+            document.getElementById('totalProfit').textContent = totalProfit.toFixed(2);
+            document.getElementById('totalRevenue').textContent = totalRevenue.toFixed(2);
+            document.getElementById('totalCost').textContent = totalCost.toFixed(2);
+
+            // Display tax collection
+            const totalOrdersCount = orders ? orders.length : 0;
+            const avgTaxPerOrder = totalOrdersCount > 0 ? totalTaxCollected / totalOrdersCount : 0;
+            document.getElementById('totalTax').textContent = totalTaxCollected.toFixed(2);
+            document.getElementById('totalOrders').textContent = totalOrdersCount;
+            document.getElementById('avgTax').textContent = avgTaxPerOrder.toFixed(2);
+
+            // Calculate potential loss (unsold inventory)
+            let potentialLoss = 0;
+            let unsoldItems = 0;
+            
+            if (products && products.length > 0) {
+                products.forEach(product => {
+                    if (product.buyPrice && product.qty) {
+                        potentialLoss += product.buyPrice * product.qty;
+                        unsoldItems += product.qty;
+                    }
+                });
+            }
+            
+            console.log('Potential loss:', potentialLoss);
+            console.log('Unsold items:', unsoldItems);
+            
+            document.getElementById('potentialLoss').textContent = potentialLoss.toFixed(2);
+            document.getElementById('unsoldItems').textContent = unsoldItems;
+            document.getElementById('totalProducts').textContent = products ? products.length : 0;
+
+            // Display low stock items
+            displayLowStock();
+
+            // Display top 10 selling items
+            displayTopSelling(productSales);
+        }
+
+        function displayLowStock() {
+            const lowStockList = document.getElementById('lowStockList');
+            const noLowStockMessage = document.getElementById('noLowStockMessage');
+
+            // Filter products with quantity <= 5
+            const lowStockProducts = products.filter(product => product.qty <= 5);
+
+            // Sort by quantity (lowest first)
+            lowStockProducts.sort((a, b) => a.qty - b.qty);
+
+            if (lowStockProducts.length === 0) {
+                lowStockList.innerHTML = '';
+                noLowStockMessage.style.display = 'block';
+                return;
+            }
+
+            noLowStockMessage.style.display = 'none';
+
+            lowStockList.innerHTML = lowStockProducts.map((product) => {
+                const stockStatus = product.qty === 0 ? 'OUT OF STOCK' : product.qty <= 2 ? 'CRITICAL' : 'LOW';
+                const statusColor = product.qty === 0 ? 'bg-red-600' : product.qty <= 2 ? 'bg-orange-600' : 'bg-yellow-600';
+                const barWidth = Math.min((product.qty / 5) * 100, 100);
+
+                return `
+                    <div class="border border-gray-700 rounded-lg p-5 hover:shadow-lg transition-all bg-gray-750 hover:border-orange-500">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <h3 class="text-lg font-bold text-white">${product.name}</h3>
+                                    <span class="${statusColor} text-white text-xs font-bold px-3 py-1 rounded-full">
+                                        ${stockStatus}
+                                    </span>
+                                </div>
+                                <div class="flex gap-6 text-sm text-gray-400 mb-3">
+                                    <span>Current Stock: <span class="text-orange-400 font-bold">${product.qty} units</span></span>
+                                    <span>Buy Price: <span class="text-white font-semibold">$${product.buyPrice ? product.buyPrice.toFixed(2) : 'N/A'}</span></span>
+                                    <span>Selling Price: <span class="text-white font-semibold">$${product.price.toFixed(2)}</span></span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="${statusColor} h-2 rounded-full transition-all" style="width: ${barWidth}%"></div>
+                                </div>
+                            </div>
+                            <div class="ml-6 text-center">
+                                <div class="text-3xl font-bold text-orange-400">${product.qty}</div>
+                                <div class="text-xs text-gray-400">units left</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayTopSelling(productSales) {
+            const topSellingList = document.getElementById('topSellingList');
+            const noSalesMessage = document.getElementById('noSalesMessage');
+
+            // Convert to array and sort by quantity
+            const salesArray = Object.values(productSales);
+            salesArray.sort((a, b) => b.quantity - a.quantity);
+
+            // Get top 10
+            const top10 = salesArray.slice(0, 10);
+
+            if (top10.length === 0) {
+                topSellingList.innerHTML = '';
+                noSalesMessage.style.display = 'block';
+                return;
+            }
+
+            noSalesMessage.style.display = 'none';
+
+            // Medal colors for top 3
+            const medals = ['🥇', '🥈', '🥉'];
+            const rankColors = [
+                'bg-gradient-to-r from-yellow-600 to-yellow-500',
+                'bg-gradient-to-r from-gray-400 to-gray-500',
+                'bg-gradient-to-r from-orange-600 to-orange-500'
+            ];
+
+            topSellingList.innerHTML = top10.map((item, index) => {
+                const rank = index + 1;
+                const medal = index < 3 ? medals[index] : `#${rank}`;
+                const bgClass = index < 3 ? rankColors[index] : 'bg-gray-700';
+                const product = products.find(p => p.name === item.name);
+                const profit = product && product.buyPrice 
+                    ? ((item.price - product.buyPrice) * item.quantity).toFixed(2)
+                    : 'N/A';
+
+                return `
+                    <div class="border border-gray-700 rounded-lg p-6 hover:shadow-lg transition-all bg-gray-750 hover:border-blue-500">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4 flex-1">
+                                <div class="${bgClass} w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold ${index < 3 ? 'text-white' : 'text-gray-300'}">
+                                    ${medal}
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="text-xl font-bold text-white mb-1">${item.name}</h3>
+                                    <div class="flex gap-6 text-sm text-gray-400">
+                                        <span>Units Sold: <span class="text-blue-400 font-semibold">${item.quantity}</span></span>
+                                        <span>Revenue: <span class="text-green-400 font-semibold">$${item.revenue.toFixed(2)}</span></span>
+                                        <span>Profit: <span class="text-yellow-400 font-semibold">$${profit}</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-3xl font-bold text-white">${item.quantity}</div>
+                                <div class="text-xs text-gray-400">units</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initialize on page load
+        initApp();
+    </script>
+</body>
+</html>

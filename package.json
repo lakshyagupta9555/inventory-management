@@ -1,0 +1,19 @@
+{
+  "name": "money-management-system",
+  "version": "1.0.0",
+  "description": "Complete business management system with inventory, billing, lending, and analytics",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "keywords": [
+    "inventory",
+    "billing",
+    "lending",
+    "analytics",
+    "business-management"
+  ],
+  "author": "",
+  "license": "MIT"
+}
